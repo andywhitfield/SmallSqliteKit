@@ -41,7 +41,6 @@
         </tr>
         }
     </table>
-
 </form>
 
 <h2>Audit Events</h2>
@@ -57,3 +56,29 @@
     }
 </table>
 
+<h2>Services to watch for App_Offline.htm</h2>
+<form asp-controller="home" asp-action="serviceoffline" method="post">
+    <table>
+        <tr><th>Service Name</th><th>Application Path</th><th>Log file</th><th></th></tr>
+
+        @foreach (var service in Model.ServiceOfflineWatchers)
+        {
+            <tr>
+                @if (Model.EditingServiceOfflineWatcherId == service.ServiceOfflineWatcherId) {
+                @Html.EditorFor(_ => service, null, htmlFieldName: "NewServiceOfflineWatcherModel")
+                <td><button type="submit" name="saveupdate" value="@service.ServiceOfflineWatcherId">Save</button> <button type="submit" name="cancel" value="cancel">Cancel</button></td>
+                } else {
+                @Html.DisplayFor(_ => service)
+                <td><button type="submit" name="update" value="@service.ServiceOfflineWatcherId">Update</button> <button type="submit" name="delete" value="@service.ServiceOfflineWatcherId">Delete</button></td>
+                }
+            </tr>
+        }
+
+        @if (!Model.EditingServiceOfflineWatcherId.HasValue) {
+        <tr>
+            @Html.EditorFor(_ => Model.NewServiceOfflineWatcherModel)
+            <td><button type="submit" name="add" value="add">Add</button></td>
+        </tr>
+        }
+    </table>
+</form>
