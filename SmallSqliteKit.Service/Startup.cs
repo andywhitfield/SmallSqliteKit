@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 using SmallSqliteKit.Service.Data;
@@ -23,6 +24,7 @@ public class Startup
     public void ConfigureServices(IServiceCollection services)
     {
         services.AddSingleton<IConfiguration>(Configuration);
+        services.AddSingleton<IServiceOfflineWatcherChange, ServiceOfflineWatcherChange>();
 
         services.AddLogging(logging =>
         {
@@ -41,15 +43,21 @@ public class Startup
         services.AddScoped<IBackupFilePurger, BackupFilePurger>();
         services.AddScoped<IDropboxUploadClient, DropboxUploadClient>();
 
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            services.AddScoped<IServiceController, WindowsServiceController>();
+        else
+            services.AddScoped<IServiceController, NoopServiceController>();
+
         services.AddMvc().AddSessionStateTempDataProvider();
         services.AddRazorPages();
         services.AddCors();
-        
+
         services.AddHostedService<DatabaseBackupJob>();
         services.AddHostedService<DropboxUploadJob>();
         services.AddHostedService<PurgeJob>();
         services.AddHostedService<DatabaseOptimizeJob>();
         services.AddHostedService<DatabaseVacuumJob>();
+        services.AddHostedService<ServiceOfflineWatcherJob>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory)

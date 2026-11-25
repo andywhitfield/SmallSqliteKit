@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using SmallSqliteKit.Service.Models;
+using SmallSqliteKit.Service.Services;
 
 namespace SmallSqliteKit.Service.Data;
 
-public class ServiceOfflineWatcherRepository(SqliteDataContext context) : IServiceOfflineWatcherRepository
+public class ServiceOfflineWatcherRepository(SqliteDataContext context, IServiceOfflineWatcherChange serviceOfflineWatcherChange) : IServiceOfflineWatcherRepository
 {
     public Task<List<ServiceOfflineWatcher>> GetAllAsync() => context.ServiceOfflineWatchers.ToListAsync();
 
@@ -18,17 +19,20 @@ public class ServiceOfflineWatcherRepository(SqliteDataContext context) : IServi
             LogFile = logFile
         });
         await context.SaveChangesAsync();
+        serviceOfflineWatcherChange.Notify();
     }
 
-    public Task DeleteAsync(ServiceOfflineWatcher serviceOfflineWatcher)
+    public async Task DeleteAsync(ServiceOfflineWatcher serviceOfflineWatcher)
     {
         context.ServiceOfflineWatchers.Remove(serviceOfflineWatcher);
-        return context.SaveChangesAsync();
+        await context.SaveChangesAsync();
+        serviceOfflineWatcherChange.Notify();
     }
 
-    public Task UpdateAsync(ServiceOfflineWatcher serviceOfflineWatcher)
+    public async Task UpdateAsync(ServiceOfflineWatcher serviceOfflineWatcher)
     {
         context.ServiceOfflineWatchers.Update(serviceOfflineWatcher);
-        return context.SaveChangesAsync();
+        await context.SaveChangesAsync();
+        serviceOfflineWatcherChange.Notify();
     }
 }
